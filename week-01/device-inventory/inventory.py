@@ -57,18 +57,77 @@ def filter_devices(device_list, device_type=None, site=None):
         results.append(device)
     return results
 
+def add_device(device_list):
+    hostname = input("Enter hostname: ").strip()
+    if any(d["hostname"].lower() == hostname.lower() for d in device_list):
+        print(f"Device '{hostname}' already exists.")
+        return
 
+    device_type = input("Enter device type (router/switch/firewall): ").strip().lower()
+    ip_address = input("Enter IP address: ").strip()
+    site = input("Enter site: ").strip()
+    status = input("Enter status (up/down): ").strip().lower()
+
+    if status not in ("up", "down"):
+        print("Invalid status. Must be 'up' or 'down'.")
+        return
+
+    device_list.append({
+        "hostname": hostname,
+        "device_type": device_type,
+        "ip_address": ip_address,
+        "site": site,
+        "status": status,
+    })
+    print(f"Added {hostname} successfully.")
+
+def update_device_status(device_list):
+    hostname = input("Enter hostname to update: ").strip()
+    for device in device_list:
+        if device["hostname"].lower() == hostname.lower():
+            new_status = input("Enter new status (up/down): ").lower().strip()
+            if new_status in ("up" , "down"):
+                device["status"] = new_status
+                print(f"Status of {hostname} updated successfully.")
+                return
+            else:
+                print("Invalid status. Must be 'up' or 'down'.")
+                return
+    print(f"Device '{hostname}' not found.")
+    return
+            
 def main():
-    print("=== ALL NETWORK DEVICES ===")
-    display_devices(devices)
+    while True:
+        print("\n=== DEVICE INVENTORY CLI ===")
+        print("1. View all devices")
+        print("2. Filter devices (by type or site)")
+        print("3. Add a new device")
+        print("4. Update device status")
+        print("5. Exit")
 
-    print("\n=== SWITCHES ONLY ===")
-    switches = filter_devices(devices, device_type="switch")
-    display_devices(switches)
+        choice = input("Select an option (1-5): ").strip()
 
-    print("\n=== MUSCAT-HQ DEVICES ===")
-    muscat_devices = filter_devices(devices, site="Muscat-HQ")
-    display_devices(muscat_devices)
+        if choice == "1":
+            display_devices(devices)
+        elif choice == "2":
+            d_type = input("Filter by device type (or press Enter to skip): ").strip()
+            site = input("Filter by site (or press Enter to skip): ").strip()
+            results = filter_devices(
+                devices,
+                device_type=d_type or None,
+                site=site or None,
+            )
+            display_devices(results)
+        elif choice == "3":
+            add_device(devices)
+        elif choice == "4":
+            update_device_status(devices)
+        elif choice == "5":
+            print("Exiting Device Inventory CLI.")
+            break
+        else:
+            print("Invalid choice. Please enter 1-5.")
+
 
 
 if __name__ == "__main__":
