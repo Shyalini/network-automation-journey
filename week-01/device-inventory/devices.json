@@ -1,0 +1,30 @@
+[
+    {
+        "hostname": "RTR-MCT-01",
+        "device_type": "router",
+        "ip_address": "10.10.1.1",
+        "site": "Muscat-HQ",
+        "status": "up"
+    },
+    {
+        "hostname": "SW-MCT-01",
+        "device_type": "switch",
+        "ip_address": "10.10.1.2",
+        "site": "Muscat-HQ",
+        "status": "up"
+    },
+    {
+        "hostname": "FW-MCT-01",
+        "device_type": "firewall",
+        "ip_address": "10.10.1.254",
+        "site": "Muscat-HQ",
+        "status": "up"
+    },
+    {
+        "hostname": "RTR-SOH-01",
+        "device_type": "router",
+        "ip_address": "10.20.1.1",
+        "site": "Sohar-Branch",
+        "status": "down"
+    }
+]

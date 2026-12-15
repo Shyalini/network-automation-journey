@@ -1,4 +1,9 @@
-devices = [
+import json
+from pathlib import Path
+
+DATA_FILE = Path(__file__).parent/"devices.json"
+
+DEFAULT_DEVICES = [
     {
         "hostname": "RTR-MCT-01",
         "device_type": "router",
@@ -88,15 +93,30 @@ def update_device_status(device_list):
             new_status = input("Enter new status (up/down): ").lower().strip()
             if new_status in ("up" , "down"):
                 device["status"] = new_status
-                print(f"Status of {hostname} updated successfully.")
+                print(f"Status of {device['hostname']} updated successfully.")
                 return
             else:
                 print("Invalid status. Must be 'up' or 'down'.")
                 return
     print(f"Device '{hostname}' not found.")
-    return
+
+
+def load_devices():
+    if not DATA_FILE.exists():
+        save_devices(DEFAULT_DEVICES)
+        return list(DEFAULT_DEVICES)
+    with DATA_FILE.open("r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_devices(device_list):
+    with DATA_FILE.open("w", encoding="utf-8") as f:
+        json.dump(device_list, f, indent=4)
+
             
 def main():
+    devices = load_devices()
+    
     while True:
         print("\n=== DEVICE INVENTORY CLI ===")
         print("1. View all devices")
@@ -120,8 +140,10 @@ def main():
             display_devices(results)
         elif choice == "3":
             add_device(devices)
+            save_devices(devices)
         elif choice == "4":
             update_device_status(devices)
+            save_devices(devices)
         elif choice == "5":
             print("Exiting Device Inventory CLI.")
             break
