@@ -1,7 +1,12 @@
-import json
+import json, ipaddress
 from pathlib import Path
 
 DATA_FILE = Path(__file__).parent/"devices.json"
+
+try:
+    ipaddress.IPv4Address(ipaddress)
+except ValueError:
+    print(f"Invalid IPv4 address: '{ipaddress}'.")
 
 DEFAULT_DEVICES = [
     {
@@ -113,7 +118,15 @@ def save_devices(device_list):
     with DATA_FILE.open("w", encoding="utf-8") as f:
         json.dump(device_list, f, indent=4)
 
-            
+def delete_device(device_list):
+    hostname = input("Enter hostname to delete: ").strip()
+    for device in device_list:
+        if device["hostname"].lower() == hostname.lower():
+            device_list.remove(device)
+             print(f"Device '{device['hostname']}' deleted successfully.")
+            return
+    print(f"Device '{hostname}' not found.")
+
 def main():
     devices = load_devices()
     
@@ -123,9 +136,11 @@ def main():
         print("2. Filter devices (by type or site)")
         print("3. Add a new device")
         print("4. Update device status")
-        print("5. Exit")
+        print("5. Delete a device")
+        print("6. Exit")
+        
 
-        choice = input("Select an option (1-5): ").strip()
+        choice = input("Select an option (1-6): ").strip()
 
         if choice == "1":
             display_devices(devices)
@@ -145,10 +160,13 @@ def main():
             update_device_status(devices)
             save_devices(devices)
         elif choice == "5":
+            delete_device(devices)
+            save_devices(devices)
+        elif choice == "6":
             print("Exiting Device Inventory CLI.")
             break
         else:
-            print("Invalid choice. Please enter 1-5.")
+            print("Invalid choice. Please enter 1-6.")
 
 
 
